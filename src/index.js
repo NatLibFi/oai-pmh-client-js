@@ -110,12 +110,13 @@ export default ({
 
           await emitRecords(records);
 
-          if (resumptionToken) {
+          const next = formatResumptionToken(resumptionToken, urlEncodeResumptionToken);
+          if (next) {
             if (retrieveAll) {
-              return iterate(formatResumptionToken(resumptionToken, urlEncodeResumptionToken), iteration + 1);
+              return iterate(next, iteration + 1);
             }
 
-            return emitter.emit('end', formatResumptionToken(resumptionToken, urlEncodeResumptionToken));
+            return emitter.emit('end', next);
           }
 
           return emitter.emit('end');
@@ -139,11 +140,20 @@ export default ({
           return `${baseUrl}?${searchParams.toString()}`;
         }
 
-        function formatResumptionToken({_, $: {expirationDate, cursor}}, urlEncodeResumptionToken) {
+        function formatResumptionToken(value, urlEncodeResumptionToken) {
+          // xml2js returns a string without attributes and an object with them.
+          const token = typeof value === 'string' ? value : value?._;
+          // Treat XML indentation alone as empty, as xml2js does with attributes.
+          // Otherwise pass the opaque token through unchanged, including spaces.
+          if (!token || (/^[ \t\r\n]+$/u).test(token)) {
+            return undefined;
+          }
+
+          const {expirationDate, cursor} = value.$ || {};
           return {
-            token: _,
-            expirationDate: moment(expirationDate),
-            cursor: Number(cursor),
+            token,
+            expirationDate: expirationDate ? moment(expirationDate) : undefined,
+            cursor: cursor === undefined ? undefined : Number(cursor),
             urlEncodeResumptionToken: Boolean(urlEncodeResumptionToken)
           };
         }

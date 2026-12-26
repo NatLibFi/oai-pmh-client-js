@@ -160,7 +160,7 @@ async function run() {
     }
 
     console.log('Output:'); // eslint-disable-line
-    console.log(response); // eslint-disable-line
+    console.log(responseText); // eslint-disable-line
   }
 
   function onRecord(record) {
@@ -184,7 +184,7 @@ async function run() {
     }
   }
 
-  function onEnd({token, expirationDate, cursor, urlEncodeResumptionToken}, resolve) {
+  function onEnd({token, expirationDate, cursor, urlEncodeResumptionToken} = {}, resolve) {
     console.log('********** THE END **********'); // eslint-disable-line
     console.log(`resumptionToken: ${token}`); // eslint-disable-line
     console.log(`expirationDate: ${expirationDate}`); // eslint-disable-line
