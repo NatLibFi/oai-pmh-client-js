@@ -35,3 +35,19 @@ test('Return no next token for an empty final token with a cursor', async t => {
   const [token] = await once(client.listRecords({resumptionToken: {token: 'next'}}), 'end');
   assert.equal(token, undefined);
 });
+
+for (const attributes of ['', ' cursor="1"']) {
+  test(`Stop at an indented final <resumptionToken${attributes}> without trimming the preceding token`, async t => {
+    const requests = [];
+    t.mock.method(globalThis, 'fetch', url => {
+      requests.push(new URL(url).searchParams.get('resumptionToken'));
+      assert.ok(requests.length <= 2, 'Unexpected request after the final page');
+      return requests.length === 1
+        ? page('first', '<resumptionToken> next page </resumptionToken>')
+        : page('last', `<resumptionToken${attributes}>\n    </resumptionToken>`);
+    });
+    const client = createClient({url: 'https://example.org/oai', metadataPrefix: 'marc'});
+    await once(client.listRecords(), 'end');
+    assert.deepEqual(requests, [null, ' next page ']);
+  });
+}

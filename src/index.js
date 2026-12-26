@@ -143,7 +143,9 @@ export default ({
         function formatResumptionToken(value, urlEncodeResumptionToken) {
           // xml2js returns a string without attributes and an object with them.
           const token = typeof value === 'string' ? value : value?._;
-          if (!token) {
+          // Treat XML indentation alone as empty, as xml2js does with attributes.
+          // Otherwise pass the opaque token through unchanged, including spaces.
+          if (!token || (/^[ \t\r\n]+$/u).test(token)) {
             return undefined;
           }
 
